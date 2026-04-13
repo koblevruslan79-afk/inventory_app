@@ -1,23 +1,25 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:dio/dio.dart';
-// ЗАМЕНИ 'flutter_application_1' на свое имя проекта, если оно другое
-import 'package:flutter_application_1/data/repositories/auth_repository.dart';
-import 'package:flutter_application_1/providers/equipment/equipment_provider.dart';
 import 'package:flutter_riverpod/legacy.dart';
+import '../../data/repositories/auth_repository.dart';
 
-// 1. Перечисление ролей (должно быть в начале или в отдельном файле)
-enum UserRole { admin, user }
+// 1. Создаем клиент для запросов (Dio)
+final dioProvider = Provider(
+  (ref) => Dio(BaseOptions(baseUrl: 'http://127.0.0.1:8000/api/')),
+);
 
-// 2. Провайдер репозитория
-final authRepositoryProvider = Provider<AuthRepository>((ref) {
+// 2. Создаем сам репозиторий (тот самый, который нужен кнопке)
+final authRepositoryProvider = Provider((ref) {
   final dio = ref.watch(dioProvider);
+  dio.interceptors.add(LogInterceptor(responseBody: true, requestBody: true));
   return AuthRepository(dio);
 });
 
-// 3. Провайдер роли (используется в HomeScreen)
-final authRoleProvider = StateProvider<UserRole>((ref) {
-  return UserRole.admin; // Пока принудительно админ для тестов
-});
-
-// 4. Провайдер токена (ТОЛЬКО ОДИН РАЗ!)
+// 3. Состояние токена (строка)
 final authTokenProvider = StateProvider<String?>((ref) => null);
+
+// 4. Роли пользователей
+enum UserRole { admin, user }
+
+// 5. Состояние роли
+final authRoleProvider = StateProvider<UserRole>((ref) => UserRole.user);
